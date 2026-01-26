@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 Tech Shop - Quản Lý Sản Phẩm</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>🛒 Tech Shop Admin</h1>
+            <p>Quản lý sản phẩm công nghệ</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="categories">📦 Danh Mục</button>
+            <button class="tab-btn" data-tab="products">📱 Sản Phẩm</button>
+        </div>
+
+        <!-- Categories Tab -->
+        <div id="categories" class="tab-content active">
+            <div class="section-header">
+                <h2>Quản Lý Danh Mục</h2>
+                <button class="btn btn-primary" onclick="openCategoryModal()">+ Thêm Danh Mục</button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Tên Danh Mục</th>
+                            <th>Slug</th>
+                            <th>Mô Tả</th>
+                            <th>Trạng Thái</th>
+                            <th>Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTable">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="products" class="tab-content">
+            <div class="section-header">
+                <h2>Quản Lý Sản Phẩm</h2>
+                <button class="btn btn-primary" onclick="openProductModal()">+ Thêm Sản Phẩm</button>
+            </div>
+
+            <!-- Filter -->
+            <div class="filter-bar">
+                <select id="filterCategory" onchange="loadProducts()">
+                    <option value="">-- Tất cả danh mục --</option>
+                </select>
+                <input type="text" id="searchProduct" placeholder="Tìm kiếm sản phẩm..." onkeyup="searchProducts()">
+            </div>
+
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Thêm Danh Mục</h3>
+                <button class="close-btn" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <form id="categoryForm" onsubmit="saveCategory(event)">
+                <input type="hidden" id="categoryId">
+                <div class="form-group">
+                    <label>Tên Danh Mục *</label>
+                    <input type="text" id="categoryName" required placeholder="VD: Điện thoại">
+                </div>
+                <div class="form-group">
+                    <label>Mô Tả</label>
+                    <textarea id="categoryDescription" placeholder="Mô tả danh mục..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="categoryActive" checked> Kích hoạt
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Thêm Sản Phẩm</h3>
+                <button class="close-btn" onclick="closeProductModal()">&times;</button>
+            </div>
+            <form id="productForm" onsubmit="saveProduct(event)">
+                <input type="hidden" id="productId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tên Sản Phẩm *</label>
+                        <input type="text" id="productName" required placeholder="VD: iPhone 15 Pro Max">
+                    </div>
+                    <div class="form-group">
+                        <label>Thương Hiệu *</label>
+                        <input type="text" id="productBrand" required placeholder="VD: Apple">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Danh Mục *</label>
+                        <select id="productCategory" required>
+                            <option value="">-- Chọn danh mục --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Số Lượng Tồn Kho *</label>
+                        <input type="number" id="productStock" required min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Giá Gốc (VNĐ) *</label>
+                        <input type="number" id="productPrice" required min="0" placeholder="34990000">
+                    </div>
+                    <div class="form-group">
+                        <label>Giá Khuyến Mãi (VNĐ)</label>
+                        <input type="number" id="productSalePrice" min="0" placeholder="32990000">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mô Tả</label>
+                    <textarea id="productDescription" rows="3" placeholder="Mô tả sản phẩm..."></textarea>
+                </div>
+
+                <h4>Thông Số Kỹ Thuật</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Màn Hình</label>
+                        <input type="text" id="specScreen" placeholder="6.7 inch Super Retina XDR">
+                    </div>
+                    <div class="form-group">
+                        <label>CPU</label>
+                        <input type="text" id="specProcessor" placeholder="A17 Pro">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>RAM</label>
+                        <input type="text" id="specRam" placeholder="8GB">
+                    </div>
+                    <div class="form-group">
+                        <label>Bộ Nhớ</label>
+                        <input type="text" id="specStorage" placeholder="256GB">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="productFeatured"> Sản phẩm nổi bật
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="productActive" checked> Kích hoạt
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
